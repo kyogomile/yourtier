@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a1a1a"><title>ティアよみ</title><meta name="description" content="自分のティア表をクイズにして友達に送ろう。登録なし、ブラウザだけで遊べます。">
-<meta property="og:title" content="ティアよみ"><meta property="og:description" content="私のティア表、どこまで読める？"><meta property="og:type" content="website">
+<meta name="theme-color" content="#1a1a1a"><title>わたしのティア表</title><meta name="description" content="自分のティア表をクイズにして友達に送ろう。登録なし、ブラウザだけで遊べます。">
+<meta property="og:title" content="わたしのティア表"><meta property="og:description" content="わたしのティア表、どこまで読める？"><meta property="og:type" content="website">
+<meta property="og:url" content="https://kyogomile.github.io/yourtier/"><meta property="og:image" content="https://kyogomile.github.io/yourtier/ogp.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="わたしのティア表、どこまで読める？"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5'%3E%3Cpath fill='%23ff7f7f' d='M0 0h5v1H0z'/%3E%3Cpath fill='%23ffbf7f' d='M0 1h4v1H0z'/%3E%3Cpath fill='%23ffdf7f' d='M0 2h3v1H0z'/%3E%3Cpath fill='%23ffff7f' d='M0 3h2v1H0z'/%3E%3Cpath fill='%23bfff7f' d='M0 4h1v1H0z'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -52,7 +53,6 @@ input[type=file]{width:100%;min-height:48px;font-weight:400}input::file-selector
 .board{border-top:1px solid var(--line)}
 .tier{display:grid;grid-template-columns:var(--label) minmax(0,1fr);min-height:var(--row);border-bottom:1px solid var(--line)}
 .tier>b{position:relative;display:grid;place-items:center;color:var(--on-tier);font-weight:700;font-size:1.25rem;border-radius:var(--r2) 0 0 var(--r2)}
-.tier>b:after{content:"";position:absolute;right:7px;top:30%;height:40%;width:2px;background:#0000004d}
 .slot{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2);padding:var(--s2)}
 .tier[data-i]:hover,.tier.over{background:var(--surface)}.tier.over{box-shadow:inset 0 0 0 2px var(--accent)}
 .chip{display:flex;align-items:center;min-height:48px;max-width:100%;padding:var(--s2) var(--s4);border-radius:var(--r1);background:var(--line);font-weight:600;line-height:1.35}
@@ -62,7 +62,8 @@ button.chip{touch-action:none;user-select:none;-webkit-user-select:none}button.c
 .tag{font-size:var(--t-s);font-weight:600;color:var(--sub)}.tag.ok{background:var(--ok);color:var(--on-tier);border-radius:var(--r1);padding:2px var(--s2)}
 .rv .slot>*{animation:in .32s var(--d) cubic-bezier(.2,0,0,1) backwards}@keyframes in{from{opacity:0;transform:translateX(-8px)}}.late{animation:in .3s 2.2s backwards}
 /* 情報 */
-.logo{display:inline-flex;font-weight:700;font-size:1rem;line-height:1}.logo span{width:28px;height:28px;display:grid;place-items:center;color:var(--on-tier)}.logo span:first-child{border-radius:var(--r1) 0 0 var(--r1)}.logo span:last-child{border-radius:0 var(--r1) var(--r1) 0}
+.logo{display:inline-flex;align-items:center;gap:var(--s2);font-weight:700;font-size:var(--t-b);line-height:1}.mark{display:grid;gap:1px;width:20px}.mark i{height:4px;border-radius:1px}.mark i:nth-child(2){width:85%}.mark i:nth-child(3){width:70%}.mark i:nth-child(4){width:55%}.mark i:nth-child(5){width:40%}
+.of{color:var(--sub);font-size:.8em;font-weight:600}.pt{font-size:1.375rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35}
 .steps{display:flex;gap:var(--s1)}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--accent)}
 .how{display:grid;gap:var(--s2);padding-left:1.5em;font-size:var(--t-m)}.how li::marker{color:var(--sub)}
 .link{font-size:var(--t-s);line-height:1.5;color:var(--sub);background:var(--bg);border-radius:var(--r2);padding:var(--s3);user-select:all;-webkit-user-select:all;word-break:break-all}
@@ -154,7 +155,10 @@ function decR(a) {
   return z && gs.length === z.qs.length && gs.every(Boolean) ? { z, name: cleanText(a[2], 10) || 'ななし', gs, rid: cleanText(a[4], 8) } : null;
 }
 const hits = (q, g) => g.filter((w, i) => w === q.order[i]).length;
-const pctOf = (z, gs) => Math.round(z.qs.reduce((s, q, i) => s + hits(q, gs[i]), 0) / (z.qs.length * 5) * 100);
+const PTS = [5, 4, 3, 2, 1], FULL = 15; // S〜Dを当てたときの点数
+const ptsOf = (q, g) => g.reduce((s, w, i) => s + (w === q.order[i] ? PTS[i] : 0), 0);
+const totalOf = (z, gs) => z.qs.reduce((s, q, i) => s + ptsOf(q, gs[i]), 0);
+const pctOf = (z, gs) => Math.round(totalOf(z, gs) / (z.qs.length * FULL) * 100);
 const rankOf = (p) => (p === 100 ? 'もはや本人' : p >= 80 ? '親友レベル' : p >= 60 ? 'かなりの理解者' : p >= 40 ? 'まあまあ知ってる' : p >= 20 ? 'まだ知り合い' : 'はじめまして');
 </script>
 <script>
@@ -213,8 +217,8 @@ function endDrag(e, ok) { if (!drag || e.pointerId !== drag.id) return; const d 
 document.addEventListener('pointerup', (e) => endDrag(e, true)); document.addEventListener('pointercancel', (e) => endDrag(e, false));
 
 /* ---- 画面 ---- */
-const logo = () => `<span class="logo" role="img" aria-label="ティアよみ">${[...'ティアよみ'].map((c, i) => `<span class="t${TIERS[i]}">${c}</span>`).join('')}</span>`;
-const head = () => `<header class="bar"><div><button data-a="home" aria-label="ティアよみのトップへ">${logo()}</button></div></header>`;
+const logo = () => `<span class="logo"><span class="mark" aria-hidden="true">${TIERS.map((k) => `<i class="t${k}"></i>`).join('')}</span>わたしのティア表</span>`;
+const head = () => `<header class="bar"><div><button data-a="home" aria-label="わたしのティア表 トップへ">${logo()}</button></div></header>`;
 const steps = (n, i) => `<div class="steps" role="img" aria-label="${n}問中${i + 1}問目">${Array.from({ length: n }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>`;
 const nameF = (l) => `<label class="f">${l}<input type="text" id="name" maxlength="10" autocomplete="nickname" value="${esc(local.get('name') || '')}"></label>`;
 const rows = (f) => `<div class="board">${TIERS.map((k, i) => f(k, i)).join('')}</div>`;
@@ -225,16 +229,16 @@ const editBoard = (q) => rows((k, i) => tier(k, q.s[i] == null ? '' : tile(q, q.
 function trayHTML(q, label) { const rest = q.ord.filter((w) => !q.s.includes(w));
   return `<div class="tray">${rest.length ? rest.map((w) => tile(q, w)).join('') : '<span class="sub">入れかえるには、ドラッグするか2つを順にタップ。</span>'}</div><button class="btn pri" data-a="ok" ${rest.length ? 'disabled' : ''}>${label}</button>`; }
 const answerRows = (q, g, who, anim) => rows((k, i) => { const ok = g[i] === q.order[i];
-  return tier(k, `<div class="chip">${esc(q.words[q.order[i]])}</div>${ok ? '<span class="tag ok">的中</span>' : `<span class="tag">${who}：${esc(q.words[g[i]])}</span>`}`, `style="--d:${(4 - i) * 0.45}s"`, anim ? 'rv' : ''); });
-const detail = (z, gs, who) => `<div class="acc">${z.qs.map((q, i) => `<details><summary><span>${esc(q.t)}</span><span class="num">${hits(q, gs[i])}/5</span></summary>${answerRows(q, gs[i], who)}</details>`).join('')}</div>`;
+  return tier(k, `<div class="chip">${esc(q.words[q.order[i]])}</div>${ok ? `<span class="tag ok">的中 ＋${PTS[i]}点</span>` : `<span class="tag">${who}：${esc(q.words[g[i]])}</span>`}`, `style="--d:${(4 - i) * 0.45}s"`, anim ? 'rv' : ''); });
+const detail = (z, gs, who) => `<div class="acc">${z.qs.map((q, i) => `<details><summary><span>${esc(q.t)}</span><span class="num">${ptsOf(q, gs[i])}/${FULL}点</span></summary>${answerRows(q, gs[i], who)}</details>`).join('')}</div>`;
 const play = (n, i, meta, title, board, side) => head() + `<main class="play"><div class="ph">${steps(n, i)}<p class="sub">${i + 1} / ${n}問・${meta}</p><h1>${esc(title)}</h1></div><div>${board}</div><div class="side">${side}</div></main>`;
-const RULES = `<section class="sec"><h2>遊びかた</h2><ol class="how"><li>お題ごとに5つのワードを、自分の感覚でS〜Dに並べます。</li><li>できたリンクを友達に送ります。</li><li>友達が「あなたならどう並べるか」を予想し、理解度が出ます。</li><li>友達から届いた結果リンクを開くと、ランキングにたまります。</li></ol></section>`;
-const score = (l, p) => `<div class="score"><p>${l}</p><p class="pct">${p}<small>%</small></p><p class="rk">${rankOf(p)}</p></div>`;
+const RULES = `<section class="sec"><h2>遊びかた</h2><ol class="how"><li>お題ごとに5つのワードを、自分の感覚でS〜Dに並べます。</li><li>できたリンクを友達に送ります。</li><li>友達が「あなたならどう並べるか」を予想します。当てるとSは5点、Aは4点、Bは3点、Cは2点、Dは1点。合計点から理解度が出ます。</li><li>友達から届いた結果リンクを開くと、ランキングにたまります。</li></ol></section>`;
+const score = (l, p, z, gs) => `<div class="score"><p>${l}</p><p class="pct">${p}<small>%</small></p><p class="rk">${rankOf(p)}</p><p class="pt">${totalOf(z, gs)}点<span class="of"> / ${z.qs.length * FULL}点</span></p></div>`;
 
 const VIEW = {
   home() {
     const ms = mine(), n = st.n || 3, id0 = Object.values(CATS).flat()[0], ex = id0 && TOPICS[id0];
-    return head() + `<main class="split"><div class="col"><div><h1 class="hero"><span>私のティア表、</span><span>どこまで読める？</span></h1><p class="sub">自分のティア表をクイズにして、友達に送ろう。</p></div>
+    return head() + `<main class="split"><div class="col"><div><h1 class="hero"><span>わたしのティア表、</span><span>どこまで読める？</span></h1><p class="sub">自分のティア表をクイズにして、友達に送ろう。</p></div>
     <section class="panel">${nameF('あなたの名前')}<fieldset><legend>問題の数</legend><div class="seg">${[1, 3, 5].map((k) => `<button data-a="n" data-k="${k}" aria-pressed="${n === k}">${k}問</button>`).join('')}</div></fieldset><button class="btn pri" data-a="create">自分のティア表を作る</button></section>
     ${ms.length ? `<section class="sec"><h2>作ったティア表</h2><div class="rows">${ms.map((m) => { const z = quizOf(m); return `<div class="mine"><button data-a="open" data-id="${m.id}">${z ? `<b>${esc(z.qs[0].t)}</b>${z.qs.length > 1 ? ` <span class="sub">ほか${z.qs.length - 1}問</span>` : ''}` : '<b>開けないティア表</b>'}<span class="sub">届いた結果 ${(m.res || []).length}件</span></button><button class="x" data-a="del" data-id="${m.id}" aria-label="このティア表を消す">×</button></div>`; }).join('')}</div></section>` : ''}</div>
     <div class="col">${ex ? `<section class="sec"><h2>例：${esc(ex.t)}</h2>${plain({ words: ex.words, order: [0, 1, 2, 3, 4] })}</section>` : ''}${RULES}</div></main>`;
@@ -250,25 +254,25 @@ const VIEW = {
     const m = findMine(st.id), z = quizOf(m); if (!z) return VIEW.bad();
     const url = st.url || (st.url = qURL(z)), rs = (m.res || []).map((r) => ({ r, gs: r.g.map(permO) })).filter((x) => x.gs.length === z.qs.length && x.gs.every(Boolean)).map((x) => Object.assign(x, { p: pctOf(z, x.gs) })).sort((a, b) => b.p - a.p);
     return head() + `<main class="split"><div class="col"><div><h1>${esc(z.name)}のティア表クイズ</h1><p class="sub">このリンクを送ると、友達があなたの並べ方を予想できます。</p></div><section class="panel"><p class="link">${esc(url)}</p><button class="btn pri" data-a="copyq">リンクをコピー</button>${shareBtns()}<button class="btn" data-a="preview">自分で解いてみる</button></section><button class="btn txt" data-a="new">別のティア表を作る</button></div>
-    <div class="col"><section class="sec"><h2>届いた結果 ${rs.length}件</h2>${rs.length ? `<ol class="rank">${rs.map((x) => { const r = 1 + rs.filter((y) => y.p > x.p).length; return `<li><details ${st.open === x.r.rid ? 'open' : ''}><summary><b class="t${TIERS[Math.min(4, r - 1)]}">${r}</b><span>${esc(x.r.name)}</span><span class="num">${x.p}%</span></summary>${detail(z, x.gs, esc(x.r.name))}</details></li>`; }).join('')}</ol>` : '<p class="sub">友達が最後に出す「結果リンク」をこのブラウザで開くと、ここにたまります。</p>'}</section>
+    <div class="col"><section class="sec"><h2>届いた結果 ${rs.length}件</h2>${rs.length ? `<ol class="rank">${rs.map((x) => { const r = 1 + rs.filter((y) => y.p > x.p).length; return `<li><details ${st.open === x.r.rid ? 'open' : ''}><summary><b class="t${TIERS[Math.min(4, r - 1)]}">${r}</b><span>${esc(x.r.name)}</span><span class="num">${totalOf(z, x.gs)}点（${x.p}%）</span></summary>${detail(z, x.gs, esc(x.r.name))}</details></li>`; }).join('')}</ol>` : '<p class="sub">友達が最後に出す「結果リンク」をこのブラウザで開くと、ここにたまります。</p>'}</section>
     <section class="sec"><h2>自分の並べ方</h2><div class="acc">${z.qs.map((q) => `<details><summary><span>${esc(q.t)}</span></summary>${plain(q)}</details>`).join('')}</div></section></div></main>`;
   },
   intro() {
-    return head() + `<main class="one"><div><h1 class="hero">${esc(st.z.name)}さんからの挑戦状</h1><p>${esc(st.z.name)}さんがS〜Dに並べたティア表を、全${st.z.qs.length}問で予想してください。</p></div><section class="panel">${nameF('あなたの名前')}<button class="btn pri" data-a="begin">挑戦する</button></section>${st.pv ? '<button class="btn txt" data-a="manage">自分が作ったクイズの結果を見る</button>' : '<button class="btn txt" data-a="new">自分のティア表を作る</button>'}</main>`;
+    return head() + `<main class="one"><div><h1 class="hero">${esc(st.z.name)}さんからの挑戦状</h1><p>${esc(st.z.name)}さんがS〜Dに並べたティア表を、全${st.z.qs.length}問で予想してください。</p><p class="sub">当てるとSは5点、Aは4点、Bは3点、Cは2点、Dは1点です。</p></div><section class="panel">${nameF('あなたの名前')}<button class="btn pri" data-a="begin">挑戦する</button></section>${st.pv ? '<button class="btn txt" data-a="manage">自分が作ったクイズの結果を見る</button>' : '<button class="btn txt" data-a="new">自分のティア表を作る</button>'}</main>`;
   },
   solve() { return play(st.z.qs.length, st.i, `<b>${esc(st.z.name)}</b>さんならどう並べる？`, st.d.t, editBoard(st.d), trayHTML(st.d, 'この予想で決定')); },
   answer() {
     const n = st.z.qs.length, q = st.z.qs[st.i], g = st.gs[st.i], h = hits(q, g);
-    return play(n, st.i, `<b>${esc(st.z.name)}</b>さんの答え`, q.t, answerRows(q, g, '予想', true), `<p class="rk late" role="status">${h === 5 ? 'パーフェクト！' : h ? '5つ中 ' + h + 'つ的中' : '1つも当たらず…'}</p><button class="btn pri" data-a="next">${st.i === n - 1 ? '理解度を見る' : '次の問題へ'}</button>`);
+    return play(n, st.i, `<b>${esc(st.z.name)}</b>さんの答え`, q.t, answerRows(q, g, '予想', true), `<p class="rk late" role="status">${h === 5 ? 'パーフェクト！' : ''}${ptsOf(q, g)}点<span class="of"> / ${FULL}点</span></p><button class="btn pri" data-a="next">${st.i === n - 1 ? '理解度を見る' : '次の問題へ'}</button>`);
   },
   done() {
     const { z, gs } = st.r, p = pctOf(z, gs), who = esc(z.name);
-    return head() + `<main class="split"><div class="col"><h1 class="vh">結果</h1><section class="panel">${score(`あなたの「${who}さん理解度」`, p)}${st.pv ? '<button class="btn pri" data-a="manage">届いた結果を見る</button><button class="btn" data-a="preview">もう一度解く</button><p class="sub">自分で作ったクイズなので、結果は記録されません。</p>' : `<button class="btn pri" data-a="sendr">${who}さんに結果を送る</button><p class="sub">送った結果リンクを${who}さんが開くと、ランキングに載ります。</p>`}</section><button class="btn" data-a="new">自分のティア表も作る</button></div>
+    return head() + `<main class="split"><div class="col"><h1 class="vh">結果</h1><section class="panel">${score(`あなたの「${who}さん理解度」`, p, z, gs)}${st.pv ? '<button class="btn pri" data-a="manage">届いた結果を見る</button><button class="btn" data-a="preview">もう一度解く</button><p class="sub">自分で作ったクイズなので、結果は記録されません。</p>' : `<button class="btn pri" data-a="sendr">${who}さんに結果を送る</button><p class="sub">送った結果リンクを${who}さんが開くと、ランキングに載ります。</p>`}</section><button class="btn" data-a="new">自分のティア表も作る</button></div>
     <div class="col"><section class="sec"><h2>答え合わせ</h2>${detail(z, gs, '予想')}</section><section class="sec"><h2>ほかの友達にも挑戦させる</h2><p class="sub">答えは含まれません。</p>${shareBtns()}<button class="btn" data-a="copyq">結果とクイズのリンクをコピー</button></section></div></main>`;
   },
   gate() {
     const { z, gs, name } = st.r, p = pctOf(z, gs);
-    return head() + `<main class="one"><h1 class="vh">届いた結果</h1><section class="panel">${score(`${esc(name)}さんの「${esc(z.name)}さん理解度」`, p)}${st.show ? detail(z, gs, esc(name)) : '<button class="btn pri" data-a="try">自分も挑戦する</button><button class="btn" data-a="show">答えを見る（ネタバレ）</button>'}</section><button class="btn txt" data-a="new">自分のティア表を作る</button></main>`;
+    return head() + `<main class="one"><h1 class="vh">届いた結果</h1><section class="panel">${score(`${esc(name)}さんの「${esc(z.name)}さん理解度」`, p, z, gs)}${st.show ? detail(z, gs, esc(name)) : '<button class="btn pri" data-a="try">自分も挑戦する</button><button class="btn" data-a="show">答えを見る（ネタバレ）</button>'}</section><button class="btn txt" data-a="new">自分のティア表を作る</button></main>`;
   },
   bad() { return head() + `<main class="one"><h1>このリンクは開けません</h1><p>リンクが途中で切れているか、お題が削除された可能性があります。送ってくれた人に、もう一度リンクをもらってください。</p><button class="btn pri" data-a="new">自分のティア表を作る</button></main>`; },
   nodata() { return head() + `<main class="one"><h1>お題を読み込めませんでした</h1><p>通信状況を確認して、もう一度読み込んでください。</p><button class="btn pri" data-a="reload">もう一度読み込む</button></main>`; },
@@ -278,10 +282,10 @@ const VIEW = {
     <section class="sec"><h2>${esc(st.src)}</h2><p>公開 <b>${m.n - m.off}</b>問・非公開 <b>${m.off}</b>問・エラー <b>${m.errs.length}</b>件</p>${m.errs.length ? `<ul class="rows err">${m.errs.slice(0, 100).map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : '<p><span class="tag ok">問題なし</span></p>'}${Object.keys(m.cats).length ? `<div class="scroll"><table><tr><th>カテゴリ</th><th>公開中のお題</th></tr>${Object.entries(m.cats).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.length}問</td></tr>`).join('')}</table></div>` : ''}</section></main>`;
   }
 };
-const shareBtns = () => `<div class="two"><button class="btn" data-a="x">Xで共有</button><button class="btn" data-a="line">LINEで送る</button></div>`;
-function shareText() { // [本文, URL]
-  if (st.scr === 'made') { const z = quizOf(findMine(st.id)); return [`私のティア表、どこまで読める？（全${z.qs.length}問）\n#ティアよみ`, st.url]; }
-  const { z, gs } = st.r, p = pctOf(z, gs); return [`私の「${z.name}さん理解度」は ${p}%「${rankOf(p)}」でした！\nあなたは何%？\n#ティアよみ`, st.url || (st.url = qURL(z))];
+const shareBtns = () => '<button class="btn" data-a="x">Xで共有</button>';
+function shareText() { // XへもコピーへもこのままURLごと渡す
+  if (st.scr === 'made') return `ティア表を作りました\n#わたしのティア表 ${st.url}`;
+  const { z, gs } = st.r, p = pctOf(z, gs); return `わたしの「${z.name}さん理解度」は ${p}%！\n「${rankOf(p)}」でした\n#わたしのティア表\n${st.url || (st.url = qURL(z))}`;
 }
 function render() {
   if (busy) return; saveTab();
@@ -327,10 +331,9 @@ const ACT = {
     const r = { z: st.z, name: st.name, gs: st.gs, rid: rid(6) }; if (st.pv) { st = { scr: 'done', r, pv: true }; return render(); } const d = local.get('done') || {}; d[r.z.id] = encR(r.z, r.name, r.gs, r.rid); const ks = Object.keys(d); if (ks.length > 100) delete d[ks[0]];
     local.set('done', d); tab.set('solve', null); st = { scr: 'done', r }; render();
   },
-  copyq() { const [t, u] = shareText(); st.scr === 'made' ? copy(u, 'リンクをコピーしました') : copy(t + '\n' + u, 'コピーしました'); },
-  x() { const [t, u] = shareText(); open('https://x.com/intent/tweet?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent(u), '_blank', 'noopener'); },
-  line() { const [t, u] = shareText(); open('https://line.me/R/msg/text/?' + encodeURIComponent(t + '\n' + u), '_blank', 'noopener'); },
-  async sendr() { const { z, gs, name } = st.r, p = pctOf(z, gs), s = `${name}の「${z.name}さん理解度」は ${p}%「${rankOf(p)}」でした！`, u = rURL(st.r);
+  copyq() { st.scr === 'made' ? copy(st.url, 'リンクをコピーしました') : copy(shareText(), 'コピーしました'); },
+  x() { open('https://x.com/intent/tweet?text=' + encodeURIComponent(shareText()), '_blank', 'noopener'); },
+  async sendr() { const { z, gs, name } = st.r, p = pctOf(z, gs), s = `${name}の「${z.name}さん理解度」は ${p}%（${totalOf(z, gs)}点）「${rankOf(p)}」でした！`, u = rURL(st.r);
     if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ text: s, url: u }); return; } catch (e) { if (e.name === 'AbortError') return; } } copy(s + '\n' + u, '結果リンクをコピーしました。送ってあげてください'); },
   show() { st.show = true; render(); }, try() { go('#q=' + pack(encQ(st.r.z))); }
 };
