@@ -184,7 +184,7 @@ function route() {
   const raw = unpack(m[2]);
   if (m[1] === 'q') {
     const z = decQ(raw); if (!z) { st = { scr: 'bad' }; return render(); }
-    if (findMine(z.id)) { st = { scr: 'made', id: z.id, own: true }; return render(); }
+    if (findMine(z.id)) { st = { scr: 'intro', z, pv: true }; return render(); }
     const done = (local.get('done') || {})[z.id], r = done && decR(done); if (r) { st = { scr: 'done', r, again: true }; return render(); }
     const p = tab.get('solve'); st = p && p.z.id === z.id ? p : { scr: 'intro', z }; return render();
   }
@@ -249,12 +249,12 @@ const VIEW = {
   made() {
     const m = findMine(st.id), z = quizOf(m); if (!z) return VIEW.bad();
     const url = st.url || (st.url = qURL(z)), rs = (m.res || []).map((r) => ({ r, gs: r.g.map(permO) })).filter((x) => x.gs.length === z.qs.length && x.gs.every(Boolean)).map((x) => Object.assign(x, { p: pctOf(z, x.gs) })).sort((a, b) => b.p - a.p);
-    return head() + `<main class="split"><div class="col"><div><h1>${esc(z.name)}のティア表クイズ</h1><p class="sub">${st.own ? 'あなたが作ったクイズなので、管理画面を表示しています。友達が開くと挑戦画面になります。' : 'このリンクを送ると、友達があなたの並べ方を予想できます。'}</p></div><section class="panel"><p class="link">${esc(url)}</p><button class="btn pri" data-a="copyq">リンクをコピー</button>${shareBtns()}<button class="btn" data-a="preview">友達の画面を試す</button></section><button class="btn txt" data-a="new">別のティア表を作る</button></div>
+    return head() + `<main class="split"><div class="col"><div><h1>${esc(z.name)}のティア表クイズ</h1><p class="sub">このリンクを送ると、友達があなたの並べ方を予想できます。</p></div><section class="panel"><p class="link">${esc(url)}</p><button class="btn pri" data-a="copyq">リンクをコピー</button>${shareBtns()}<button class="btn" data-a="preview">自分で解いてみる</button></section><button class="btn txt" data-a="new">別のティア表を作る</button></div>
     <div class="col"><section class="sec"><h2>届いた結果 ${rs.length}件</h2>${rs.length ? `<ol class="rank">${rs.map((x) => { const r = 1 + rs.filter((y) => y.p > x.p).length; return `<li><details ${st.open === x.r.rid ? 'open' : ''}><summary><b class="t${TIERS[Math.min(4, r - 1)]}">${r}</b><span>${esc(x.r.name)}</span><span class="num">${x.p}%</span></summary>${detail(z, x.gs, esc(x.r.name))}</details></li>`; }).join('')}</ol>` : '<p class="sub">友達が最後に出す「結果リンク」をこのブラウザで開くと、ここにたまります。</p>'}</section>
     <section class="sec"><h2>自分の並べ方</h2><div class="acc">${z.qs.map((q) => `<details><summary><span>${esc(q.t)}</span></summary>${plain(q)}</details>`).join('')}</div></section></div></main>`;
   },
   intro() {
-    return head() + `<main class="one"><div><h1 class="hero">${esc(st.z.name)}さんからの挑戦状</h1><p>${esc(st.z.name)}さんがS〜Dに並べたティア表を、全${st.z.qs.length}問で予想してください。</p></div><section class="panel">${nameF('あなたの名前')}<button class="btn pri" data-a="begin">挑戦する</button></section><button class="btn txt" data-a="new">自分のティア表を作る</button></main>`;
+    return head() + `<main class="one"><div><h1 class="hero">${esc(st.z.name)}さんからの挑戦状</h1><p>${esc(st.z.name)}さんがS〜Dに並べたティア表を、全${st.z.qs.length}問で予想してください。</p></div><section class="panel">${nameF('あなたの名前')}<button class="btn pri" data-a="begin">挑戦する</button></section>${st.pv ? '<button class="btn txt" data-a="manage">自分が作ったクイズの結果を見る</button>' : '<button class="btn txt" data-a="new">自分のティア表を作る</button>'}</main>`;
   },
   solve() { return play(st.z.qs.length, st.i, `<b>${esc(st.z.name)}</b>さんならどう並べる？`, st.d.t, editBoard(st.d), trayHTML(st.d, 'この予想で決定')); },
   answer() {
@@ -263,7 +263,7 @@ const VIEW = {
   },
   done() {
     const { z, gs } = st.r, p = pctOf(z, gs), who = esc(z.name);
-    return head() + `<main class="split"><div class="col"><h1 class="vh">結果</h1><section class="panel">${score(`あなたの「${who}さん理解度」`, p)}${st.pv ? '<button class="btn pri" data-a="back2">お試しを終える</button><p class="sub">お試しなので、結果は記録されません。友達の画面では、ここに「結果を送る」ボタンが出ます。</p>' : `<button class="btn pri" data-a="sendr">${who}さんに結果を送る</button><p class="sub">送った結果リンクを${who}さんが開くと、ランキングに載ります。</p>`}</section><button class="btn" data-a="new">自分のティア表も作る</button></div>
+    return head() + `<main class="split"><div class="col"><h1 class="vh">結果</h1><section class="panel">${score(`あなたの「${who}さん理解度」`, p)}${st.pv ? '<button class="btn pri" data-a="manage">届いた結果を見る</button><button class="btn" data-a="preview">もう一度解く</button><p class="sub">自分で作ったクイズなので、結果は記録されません。</p>' : `<button class="btn pri" data-a="sendr">${who}さんに結果を送る</button><p class="sub">送った結果リンクを${who}さんが開くと、ランキングに載ります。</p>`}</section><button class="btn" data-a="new">自分のティア表も作る</button></div>
     <div class="col"><section class="sec"><h2>答え合わせ</h2>${detail(z, gs, '予想')}</section><section class="sec"><h2>ほかの友達にも挑戦させる</h2><p class="sub">答えは含まれません。</p>${shareBtns()}<button class="btn" data-a="copyq">結果とクイズのリンクをコピー</button></section></div></main>`;
   },
   gate() {
@@ -320,7 +320,7 @@ const ACT = {
     if (!findMine(z.id)) { local.get = ((g) => (k) => (k === 'quizzes' ? [{ id: z.id, q: encQ(z), res: [] }] : g(k)))(local.get); toast('このブラウザには保存できません。リンクを控えてください。'); }
     go('#m=' + z.id);
   },
-  preview() { st = { scr: 'intro', z: quizOf(findMine(st.id)), pv: true }; render(); }, back2() { route(); },
+  preview() { st = { scr: 'intro', z: quizOf(findMine(st.id || st.r.z.id)), pv: true }; render(); }, manage() { go('#m=' + (st.z || st.r.z).id); },
   begin() { const name = getName(); if (!name) return; st = { scr: 'solve', pv: st.pv, z: st.z, name, i: 0, gs: [] }; solveQ(); render(); },
   next() {
     if (st.i < st.z.qs.length - 1) { st.i++; solveQ(); return render(); }
